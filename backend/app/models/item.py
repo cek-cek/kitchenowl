@@ -10,7 +10,7 @@ from sqlalchemy.orm import Mapped
 
 Model = db.Model
 if TYPE_CHECKING:
-    from app.models import Household, RecipeItems, ShoppinglistItems
+    from app.models import Household, RecipeItems, ShoppinglistItems, StockItem
     from app.helpers.db_model_base import DbModelBase
 
     Model = DbModelBase
@@ -59,6 +59,16 @@ class Item(Model, DbModelAuthorizeMixin):
             "ShoppinglistItems",
             back_populates="item",
             cascade="all, delete-orphan",
+        ),
+    )
+
+    stock: Mapped["StockItem | None"] = cast(
+        Mapped["StockItem | None"],
+        db.relationship(
+            "StockItem",
+            back_populates="item",
+            cascade="all, delete-orphan",
+            uselist=False,
         ),
     )
 

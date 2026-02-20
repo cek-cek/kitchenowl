@@ -87,14 +87,28 @@ class RecipeCubit extends Cubit<RecipeState> {
       });
     }
 
+    final resolvedHousehold = (await household) ?? state.household;
     emit(RecipeState(
       recipe: recipe,
       updateState: state.updateState,
       selectedYields: state.selectedYields ?? recipe.yields,
       shoppingLists: shoppingLists != null ? await shoppingLists : const [],
-      household: (await household) ?? state.household,
+      household: resolvedHousehold,
       inHouseholdRecipe: inHouseholdRecipe,
     ));
+
+    // Fetch stock status if household context is available
+    if (resolvedHousehold != null && !App.isOffline) {
+      final stockStatus = await ApiService.getInstance()
+          .getRecipeStockStatus(recipe.id!, resolvedHousehold);
+      if (stockStatus != null && !isClosed) {
+        final inStockIds = stockStatus
+            .where((e) => e['in_stock'] == true)
+            .map<int>((e) => e['id'] as int)
+            .toSet();
+        emit(state.copyWith(inStockItemIds: inStockIds));
+      }
+    }
   }
 
   Future<void> addItemsToList([ShoppingList? shoppingList]) async {
@@ -109,6 +123,23 @@ class RecipeCubit extends Cubit<RecipeState> {
             .toList(),
       ));
       emit(state.copyWith(selectedItems: {}));
+    }
+  }
+
+  Future<void> addMissingItemsToList([ShoppingList? shoppingList]) async {
+    shoppingList ??= state.household?.defaultShoppingList;
+    if (shoppingList != null && state.household != null) {
+      final missingItems = state.dynamicRecipe.items
+          .where((item) => !item.optional && !state.isItemInStock(item))
+          .toList();
+      if (missingItems.isNotEmpty) {
+        await _transactionHandler
+            .runTransaction(TransactionShoppingListAddRecipeItems(
+          household: state.household!,
+          shoppinglist: shoppingList,
+          items: missingItems,
+        ));
+      }
     }
   }
 
@@ -156,6 +187,7 @@ final class RecipeState extends Equatable {
   final List<ShoppingList> shoppingLists;
   final Household? household;
   final Recipe? inHouseholdRecipe;
+  final Set<int> inStockItemIds;
 
   RecipeState.custom({
     required this.recipe,
@@ -165,6 +197,7 @@ final class RecipeState extends Equatable {
     this.shoppingLists = const [],
     this.household,
     this.inHouseholdRecipe,
+    this.inStockItemIds = const {},
   }) : dynamicRecipe = recipe.withYields(selectedYields);
 
   RecipeState({
@@ -174,6 +207,7 @@ final class RecipeState extends Equatable {
     this.shoppingLists = const [],
     this.household,
     this.inHouseholdRecipe,
+    this.inStockItemIds = const {},
   })  : selectedYields = selectedYields,
         dynamicRecipe = recipe.withYields(selectedYields),
         selectedItems =
@@ -187,6 +221,7 @@ final class RecipeState extends Equatable {
     List<ShoppingList>? shoppingLists,
     Household? household,
     Recipe? inHouseholdRecipe,
+    Set<int>? inStockItemIds,
   }) =>
       RecipeState.custom(
         recipe: recipe ?? this.recipe,
@@ -196,6 +231,7 @@ final class RecipeState extends Equatable {
         updateState: updateState ?? this.updateState,
         household: household ?? this.household,
         inHouseholdRecipe: inHouseholdRecipe ?? this.inHouseholdRecipe,
+        inStockItemIds: inStockItemIds ?? this.inStockItemIds,
       );
 
   @override
@@ -208,10 +244,17 @@ final class RecipeState extends Equatable {
         updateState,
         household,
         inHouseholdRecipe,
+        inStockItemIds,
       ];
 
   bool get isOwningHousehold =>
       household != null && recipe.householdId == household!.id;
+
+  bool isItemInStock(RecipeItem item) =>
+      item.id != null && inStockItemIds.contains(item.id);
+
+  bool get hasMissingRequired =>
+      recipe.items.any((e) => !e.optional && !isItemInStock(e));
 }
 
 final class RecipeErrorState extends RecipeState {

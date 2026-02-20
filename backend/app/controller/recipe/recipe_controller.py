@@ -1,9 +1,9 @@
 import re
 from sqlalchemy import desc, func
 from app.config import FRONT_URL
-from app.errors import NotFoundRequest
+from app.errors import NotFoundRequest, InvalidUsage, UnauthorizedRequest, ForbiddenRequest
 from app.models import Household, RecipeItems, RecipeTags
-from flask import jsonify, Blueprint
+from flask import jsonify, Blueprint, request as flask_request
 from flask_jwt_extended import current_user, jwt_required
 from app import db
 from app.helpers import validate_args, authorize_household
@@ -430,3 +430,39 @@ def searchAllRecipeByTag(args):
             .all()
         ]
     )
+
+
+@recipe.route("/<int:id>/stock-status", methods=["GET"])
+@jwt_required()
+def getRecipeStockStatus(id):
+    from app.models import StockItem, HouseholdMember
+
+    recipe_obj = Recipe.find_by_id(id)
+    if not recipe_obj:
+        raise NotFoundRequest()
+    if recipe_obj.visibility == RecipeVisibility.PRIVATE:
+        recipe_obj.checkAuthorized()
+
+    household_id_raw = flask_request.args.get("household_id")
+    if not household_id_raw:
+        raise InvalidUsage()
+    try:
+        household_id = int(household_id_raw)
+    except ValueError:
+        raise InvalidUsage()
+
+    if not current_user:
+        raise UnauthorizedRequest()
+    if not current_user.admin:
+        member = HouseholdMember.find_by_ids(household_id, current_user.id)
+        if not member:
+            raise ForbiddenRequest()
+
+    in_stock_ids = StockItem.find_item_ids_in_stock(household_id)
+    result = []
+    for ri in recipe_obj.items:
+        item_dict = ri.obj_to_item_dict()
+        item_dict["in_stock"] = ri.item_id in in_stock_ids
+        result.append(item_dict)
+
+    return jsonify(result)

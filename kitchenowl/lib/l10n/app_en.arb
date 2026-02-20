@@ -20,6 +20,7 @@
       }
     }
   },
+  "@addMissingIngredients": {},
   "@addNumberIngredients": {
     "placeholders": {
       "number": {
@@ -41,6 +42,7 @@
   },
   "@addShoppingList": {},
   "@addTag": {},
+  "@addToStock": {},
   "@addedBy": {
     "placeholders": {
       "name": {
@@ -381,6 +383,7 @@
   "@refresh": {},
   "@rememberLastShoppingList": {},
   "@remove": {},
+  "@removeFromStock": {},
   "@rename": {},
   "@reportIssue": {},
   "@reportRecipe": {},
@@ -432,6 +435,8 @@
   "@sortingAlgorithmic": {},
   "@sortingAlphabetical": {},
   "@start": {},
+  "@stock": {},
+  "@stockEmpty": {},
   "@supportDevelopment": {},
   "@swipeToDelete": {},
   "@swipeToDeleteAndLongPressToReorder": {},
@@ -523,11 +528,13 @@
   "addItemTitle": "Add items",
   "addLanguage": "Add language",
   "addLanguageConfirm": "Are you sure you want to set the language to '{lang}'? This cannot be undone and will add items and categories to your household.",
+  "addMissingIngredients": "Add missing to list",
   "addNumberIngredients": "Add {number} ingredients",
   "addRecipeToPlanner": "Add to meal plan ({number} serves)",
   "addRecipeToPlannerShort": "Add to meal plan",
   "addShoppingList": "Add shopping list",
   "addTag": "Add tag",
+  "addToStock": "Add to stock",
   "addedBy": "Added by {name}",
   "address": "Address",
   "admin": "Admin",
@@ -724,6 +731,7 @@
   "refresh": "Refresh",
   "rememberLastShoppingList": "Remember the last used shopping list",
   "remove": "Remove",
+  "removeFromStock": "Remove from stock",
   "rename": "Rename",
   "reportIssue": "Report an issue",
   "reportRecipe": "Report recipe",
@@ -755,6 +763,8 @@
   "sortingAlgorithmic": "Algorithmic",
   "sortingAlphabetical": "Alphabetical",
   "start": "Start",
+  "stock": "Stock",
+  "stockEmpty": "No items in stock yet. Add items to track your pantry.",
   "supportDevelopment": "Support the development",
   "swipeToDelete": "Swipe to delete",
   "swipeToDeleteAndLongPressToReorder": "Swipe to delete and long press to reorder",

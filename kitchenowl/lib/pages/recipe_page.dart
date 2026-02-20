@@ -237,6 +237,14 @@ class _RecipePageState extends State<RecipePage> {
                     onPressed: Nullable(cubit.itemSelected),
                     onLongPressed:
                         const Nullable<void Function(RecipeItem)>.empty(),
+                    extraOption: state.inStockItemIds.isNotEmpty
+                        ? (item) => state.isItemInStock(item)
+                            ? const Icon(
+                                Icons.check_circle_rounded,
+                                color: Colors.green,
+                              )
+                            : const SizedBox.shrink()
+                        : null,
                   ),
                 if (state.recipe.items.where((e) => e.optional).isNotEmpty)
                   SliverPadding(
@@ -257,6 +265,14 @@ class _RecipePageState extends State<RecipePage> {
                     onPressed: Nullable(cubit.itemSelected),
                     onLongPressed:
                         const Nullable<void Function(RecipeItem)>.empty(),
+                    extraOption: state.inStockItemIds.isNotEmpty
+                        ? (item) => state.isItemInStock(item)
+                            ? const Icon(
+                                Icons.check_circle_rounded,
+                                color: Colors.green,
+                              )
+                            : const SizedBox.shrink()
+                        : null,
                   ),
               ]),
               footer: Container(
@@ -320,6 +336,22 @@ class _RecipePageState extends State<RecipePage> {
                                 ),
                               ),
                           ],
+                        ),
+                      ),
+                    if (state.isOwningHousehold &&
+                        state.household!.defaultShoppingList != null &&
+                        state.inStockItemIds.isNotEmpty &&
+                        state.hasMissingRequired)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                        child: OutlinedButton.icon(
+                          onPressed: cubit.addMissingItemsToList,
+                          icon: const Icon(
+                            Icons.playlist_add_check_rounded,
+                          ),
+                          label: Text(
+                            AppLocalizations.of(context)!.addMissingIngredients,
+                          ),
                         ),
                       ),
                     if (!App.isOffline &&

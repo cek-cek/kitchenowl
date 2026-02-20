@@ -15,6 +15,7 @@ if TYPE_CHECKING:
         ExpenseCategory,
         User,
         File,
+        StockItem,
     )
     from app.helpers.db_model_base import DbModelBase
 
@@ -93,6 +94,14 @@ class Household(Model):
         Mapped[List["ExpenseCategory"]],
         db.relationship(
             "ExpenseCategory",
+            back_populates="household",
+            cascade="all, delete-orphan",
+        ),
+    )
+    stock_items: Mapped[List["StockItem"]] = cast(
+        Mapped[List["StockItem"]],
+        db.relationship(
+            "StockItem",
             back_populates="household",
             cascade="all, delete-orphan",
         ),

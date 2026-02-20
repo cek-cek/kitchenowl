@@ -7,6 +7,7 @@ import 'package:kitchenowl/cubits/household_cubit.dart';
 import 'package:kitchenowl/cubits/planner_cubit.dart';
 import 'package:kitchenowl/cubits/recipe_list_cubit.dart';
 import 'package:kitchenowl/cubits/shoppinglist_cubit.dart';
+import 'package:kitchenowl/cubits/stock_cubit.dart';
 import 'package:kitchenowl/enums/views_enum.dart';
 import 'package:kitchenowl/models/household.dart';
 import 'package:kitchenowl/pages/household_page/household_drawer.dart';
@@ -39,6 +40,7 @@ class _HouseholdPageState extends State<HouseholdPage>
   late final RecipeListCubit recipeListCubit;
   late final PlannerCubit plannerCubit;
   late final ExpenseListCubit expenseListCubit;
+  late final StockCubit stockCubit;
 
   @override
   void initState() {
@@ -48,6 +50,7 @@ class _HouseholdPageState extends State<HouseholdPage>
     recipeListCubit = RecipeListCubit(widget.household);
     plannerCubit = PlannerCubit(widget.household);
     expenseListCubit = ExpenseListCubit(widget.household);
+    stockCubit = StockCubit(widget.household);
     WidgetsBinding.instance.addObserver(this);
 
     if (router.state.uri.path.contains("recipes")) {
@@ -58,6 +61,9 @@ class _HouseholdPageState extends State<HouseholdPage>
     }
     if (router.state.uri.path.contains("balances")) {
       expenseListCubit.refresh();
+    }
+    if (router.state.uri.path.contains("stock")) {
+      stockCubit.refresh();
     }
   }
 
@@ -82,6 +88,7 @@ class _HouseholdPageState extends State<HouseholdPage>
     recipeListCubit.close();
     plannerCubit.close();
     expenseListCubit.close();
+    stockCubit.close();
     super.dispose();
   }
 
@@ -104,6 +111,9 @@ class _HouseholdPageState extends State<HouseholdPage>
     }
     if (router.state.uri.path.contains("balances")) {
       expenseListCubit.refresh();
+    }
+    if (router.state.uri.path.contains("stock")) {
+      stockCubit.refresh();
     }
   }
 
@@ -134,6 +144,9 @@ class _HouseholdPageState extends State<HouseholdPage>
       case ViewsEnum.balances:
         expenseListCubit.refresh();
         break;
+      case ViewsEnum.stock:
+        stockCubit.refresh();
+        break;
       case ViewsEnum.more:
         showModalBottomSheet(
           context: context,
@@ -158,6 +171,7 @@ class _HouseholdPageState extends State<HouseholdPage>
         BlocProvider.value(value: recipeListCubit),
         BlocProvider.value(value: plannerCubit),
         BlocProvider.value(value: expenseListCubit),
+        BlocProvider.value(value: stockCubit),
       ],
       child: BlocConsumer<HouseholdCubit, HouseholdState>(
         listener: (context, state) {

@@ -109,3 +109,47 @@ State management uses **Flutter BLoC / Cubit** pattern:
 - **`pytest.yml`** — Triggered on push/PR to `backend/**`; runs pytest with coverage
 - **`tests.yaml`** — Triggered on push/PR to `kitchenowl/**`; runs `flutter analyze` + `flutter test`
 - Release tags trigger automated Docker Hub, Play Store, App Store, and docs deployments
+
+## Stock Management Feature (custom fork)
+
+This fork adds household stock management on top of the upstream codebase.
+Development plan and PRDs are in `.plan/` at the repo root.
+
+### Quick overview
+- New model: `StockItem` (`backend/app/models/stock.py`)
+- New API: `/api/household/{id}/stock` (CRUD) + `/api/recipe/{id}/stock-status`
+- New Flutter: `StockCubit`, `StockPage`, `ViewsEnum.stock`, recipe in-stock indicators
+
+### Key files added by this fork
+| File | Purpose |
+|---|---|
+| `backend/app/models/stock.py` | StockItem SQLAlchemy model |
+| `backend/app/controller/stock/` | Stock CRUD API controller |
+| `backend/migrations/versions/f3a7e1d29c84_add_stock_item.py` | DB migration |
+| `kitchenowl/lib/models/stock_item.dart` | Dart StockItem model |
+| `kitchenowl/lib/services/api/stock.dart` | Stock API service extension |
+| `kitchenowl/lib/cubits/stock_cubit.dart` | Stock state management |
+| `kitchenowl/lib/pages/household_page/stock.dart` | Pantry UI page |
+
+### Merge strategy when pulling upstream
+1. Migration: update `down_revision` to merge head if upstream added migrations
+2. `views_enum.dart`: re-insert `stock` at correct index position after upstream changes
+3. `household_page.dart`: re-add StockCubit init/dispose/provide after upstream changes
+4. `recipe_cubit.dart`: re-add `inStockItemIds` field and `addMissingItemsToList` method
+5. Run `uv run pytest tests/api/test_api_stock.py` after every backend merge
+6. Run `flutter analyze` after every frontend merge
+
+### Development commands
+```bash
+# Backend: apply migrations
+cd backend && uv run flask db upgrade
+
+# Backend: run stock tests only
+cd backend && uv run pytest tests/api/test_api_stock.py -v
+
+# Frontend: analyze
+cd kitchenowl && flutter analyze
+
+# Frontend: regenerate localization (after editing app_en.arb)
+cd kitchenowl && flutter gen-l10n
+```
